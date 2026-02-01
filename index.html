@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="Style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelompok 3</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0a0e17;
+            --bg-card: #0f1623;
+            --accent: #00d4aa;
+            --accent-glow: rgba(0, 212, 170, 0.4);
+            --text: #e8ecf4;
+            --text-muted: #8b9bb5;
+            --border: rgba(0, 212, 170, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            overflow-y: scroll;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+
+        /* ----- Navigation ----- */
+        .nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.25rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            padding: 0.25rem 0;
+            border-bottom: 2px solid transparent;
+            transition: color 0.2s, border-color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        .nav-links a.active {
+            border-bottom-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .nav-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.6rem 1.25rem;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.2s;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-search {
+            background: var(--bg-card);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-search:hover {
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, var(--accent), #00a88a);
+            color: #0a0e17;
+        }
+
+        .btn-info:hover {
+            box-shadow: 0 0 24px var(--accent-glow);
+        }
+
+        /* ----- Hero ----- */
+        .hero {
+            position: relative;
+            padding: 4rem 2rem 5rem;
+            text-align: center;
+            background: linear-gradient(180deg, #0d1320 0%, #0a0e17 50%);
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        .hero-tag {
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.2em;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+
+        .hero h1 {
+            font-size: clamp(1.75rem, 4vw, 2.5rem);
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            margin-bottom: 1rem;
+        }
+
+        .hero-desc {
+            max-width: 560px;
+            margin: 0 auto 1.5rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        /* ----- Character carousel ----- */
+        .carousel-section {
+            padding: 3rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            color: #fff;
+        }
+
+        .carousel-section h2 {
+            font-size: 1.35rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            letter-spacing: 0.02em;
+        }
+
+        .carousel-labels {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            font-size: 0.8rem;
+            color: #fff;
+        }
+
+        .carousel-track {
+            display: flex;
+            gap: 1.25rem;
+            overflow-x: auto;
+            overflow-y: visible;
+            padding: 0.5rem 0;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-x: contain;
+        }
+
+        .carousel-track::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .carousel-track::-webkit-scrollbar-track {
+            background: var(--bg-card);
+            border-radius: 3px;
+        }
+
+        .carousel-track::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 3px;
+        }
+
+        .character-card {
+            flex: 0 0 160px;
+            scroll-snap-align: start;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0.75rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: box-shadow 0.2s, border-color 0.2s;
+        }
+
+        .character-card:hover,
+        .character-card.selected {
+            box-shadow: 0 0 24px var(--accent-glow);
+            border-color: var(--accent);
+        }
+
+        .character-card .img-wrap {
+            width: 100%;
+            aspect-ratio: 1;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #151d2e;
+            margin-bottom: 0.5rem;
+        }
+
+        .character-card .img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .character-card .name {
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-align: center;
+            line-height: 1.2;
+            color: white;
+        }
+
+        /* Search overlay */
+        .search-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 14, 23, 0.95);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+        .search-overlay.is-open {
+            display: flex;
+        }
+        .search-box {
+            width: 100%;
+            max-width: 400px;
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0.75rem 1rem;
+        }
+        .search-box input {
+            flex: 1;
+            background: none;
+            border: none;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 1rem;
+            outline: none;
+        }
+        .search-box input::placeholder {
+            color: var(--text-muted);
+        }
+        .search-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 1.25rem;
+            padding: 0 0.25rem;
+            line-height: 1;
+        }
+        .search-close:hover {
+            color: var(--accent);
+        }
+
+        /* Image lightbox */
+        .img-lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 14, 23, 0.95);
+            z-index: 1001;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+        .img-lightbox.is-open {
+            display: flex;
+        }
+        .img-lightbox-content {
+            position: relative;
+            width: 90vw;
+            max-width: 900px;
+            height: 85vh;
+            max-height: 85vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 0 40px var(--accent-glow);
+        }
+        .img-lightbox-viewport {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: grab;
+            user-select: none;
+        }
+        .img-lightbox-viewport.is-dragging {
+            cursor: grabbing;
+        }
+        .img-lightbox-inner {
+            display: inline-flex;
+            transform-origin: center center;
+        }
+        .img-lightbox-inner img {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            border-radius: 8px;
+            pointer-events: none;
+            display: block;
+        }
+        .img-lightbox-toolbar {
+            position: absolute;
+            bottom: -3rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+        .img-lightbox-zoom-btn {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text);
+            font-size: 1.25rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+        .img-lightbox-zoom-btn:hover {
+            color: var(--accent);
+            box-shadow: 0 0 16px var(--accent-glow);
+        }
+        .img-lightbox-close {
+            position: absolute;
+            top: -2.5rem;
+            right: 0;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text);
+            width: 2rem;
+            height: 2rem;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.25rem;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .img-lightbox-close:hover {
+            color: var(--accent);
+            box-shadow: 0 0 16px var(--accent-glow);
+        }
+
+        /* Info modal */
+        .info-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 14, 23, 0.95);
+            z-index: 1002;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+        .info-modal.is-open {
+            display: flex;
+        }
+        .info-modal-content {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 0 40px var(--accent-glow);
+        }
+        .info-modal-content h2 {
+            margin-bottom: 1.5rem;
+            color: var(--accent);
+            font-size: 1.5rem;
+        }
+        .info-modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .info-modal-close:hover {
+            color: var(--accent);
+        }
+        #info-textarea {
+            width: 100%;
+            height: 200px;
+            background: var(--bg-dark);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.95rem;
+            resize: vertical;
+            margin-bottom: 1.5rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        #info-textarea:focus {
+            border-color: var(--accent);
+        }
+        #info-textarea::placeholder {
+            color: var(--text-muted);
+        }
+        .info-modal-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+
+        /* Instagram link styling */
+        h2 p {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+        }
+        h2 a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+        h2 a:hover {
+            color: #00f5d4;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="nav-links">
+            <a href="index.html" class="active">Home</a>
+            <a href="profile.html">Anggota</a>
+            <a href="character.html">Kenangan</a> 
+        </div>
+        <div class="nav-actions">
+            <button type="button" class="btn btn-search">Search</button>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero">
+        <p class="hero-tag">Kelompok 3</p>
+        <h1>Kenangan Kelas XII.2</h1>
+        <p class="hero-desc">
+            Selamat datang di halaman kenangan kelas XII.2! Di sini, kami mengabadikan momen-momen berharga yang telah kami lalui bersama selama perjalanan kami di sekolah. Dari foto-foto kegiatan seru hingga video kenangan tak terlupakan, semua tersimpan di sini untuk dikenang selamanya.
+        </p>
+    </section>
+
+    <!-- Character carousel -->
+    <section class="carousel-section">
+        <h2>Ringkasan</h2>
+        <div class="carousel-track">
+            <button type="button" class="character-card">
+                <div class="img-wrap">
+                    <img src="awal kelas 11.jpeg" />
+                </div>
+                <span class="name">Foto Awal Kelas 11</span>
+            </button>
+            <button type="button" class="character-card">
+                <div class="img-wrap">
+                    <img src="Foto kelas 11 (1).jpeg" />
+                </div>
+                <span class="name">Foto kelas 11 (1)</span>
+            </button>
+            <button type="button" class="character-card">
+                <div class="img-wrap">
+                    <img src="Study camp cowo.jpeg" />
+                </div>
+                <span class="name">Study Campus</span>
+            </button>
+            <button type="button" class="character-card">
+                <div class="img-wrap">
+                    <img src="Ultah Bu Alfi.jpeg" />
+                </div>
+                <span class="name">Ulang Tahun Bu Alfi</span>
+            </button>
+            <button type="button" class="character-card">
+                <div class="img-wrap">
+                    <img src="Study camp cewe.jpeg" />
+                </div>
+                <span class="name">Study Campus</span>
+            </button>
+            <button type="button" class="character-card">
+                <div class="img-wrap">
+                    <img src="Kerja Bakti.jpeg" alt="Character 6" />
+                </div>
+                <span class="name">Kerja Bakti</span>
+            </button>
+            <button type="button" class="character-card">
+                <video width="640" height="360" controls style="width: 100%; height: 100%; border-radius: 8px;">
+                    <source src="Trend.mp4" type="video/mp4">
+                </video>
+                <span class="name">Trend Video</span>
+            </button>
+        </div>
+    </section>
+
+    <h2><p>Kunjungi instagram kami: <a href="https://www.instagram.com/exiitwo.zone?igsh=MWg3ZnNsajc4ZjBjbg==" target="_blank">exiitwo.zone</a></p></h2>
+
+    <!-- Image lightbox -->
+    <div class="img-lightbox" id="img-lightbox" aria-hidden="true">
+        <div class="img-lightbox-content">
+            <button type="button" class="img-lightbox-close" id="img-lightbox-close" aria-label="Close">×</button>
+            <div class="img-lightbox-viewport" id="img-lightbox-viewport">
+                <div class="img-lightbox-inner" id="img-lightbox-inner">
+                    <img id="img-lightbox-img" src="" alt="" />
+                </div>
+            </div>
+            <div class="img-lightbox-toolbar">
+                <button type="button" class="img-lightbox-zoom-btn" id="img-zoom-out" aria-label="Zoom out">−</button>
+                <button type="button" class="img-lightbox-zoom-btn" id="img-zoom-reset" aria-label="Reset zoom">100%</button>
+                <button type="button" class="img-lightbox-zoom-btn" id="img-zoom-in" aria-label="Zoom in">+</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search overlay -->
+    <div class="search-overlay" id="search-overlay" aria-hidden="true">
+        <div class="search-box">
+            <input type="search" id="search-input" placeholder="Search..." autocomplete="off" />
+            <button type="button" class="btn btn-info" id="search-go">Search</button>
+            <button type="button" class="search-close" id="search-close" aria-label="Close">×</button>
+        </div>
+    </div>
+
+    <!-- Info modal -->
+    <div class="info-modal" id="info-modal" aria-hidden="true">
+        <div class="info-modal-content">
+            <button type="button" class="info-modal-close" id="info-modal-close" aria-label="Close">×</button>
+            <h2>Catatan Tambahan</h2>
+            <textarea id="info-textarea" placeholder="Tulis catatan atau informasi tambahan di sini..."></textarea>
+            <div class="info-modal-buttons">
+                <button type="button" class="btn btn-info" id="info-save">Simpan</button>
+                <button type="button" class="btn btn-search" id="info-clear">Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ----- Search (nav) -----
+        const searchOverlay = document.getElementById('search-overlay');
+        const searchInput = document.getElementById('search-input');
+        const searchClose = document.getElementById('search-close');
+        const searchGo = document.getElementById('search-go');
+
+        document.querySelector('.btn-search').addEventListener('click', () => {
+            searchOverlay.classList.add('is-open');
+            searchOverlay.setAttribute('aria-hidden', 'false');
+            searchInput.value = '';
+            searchInput.focus();
+        });
+
+        function closeSearch() {
+            searchOverlay.classList.remove('is-open');
+            searchOverlay.setAttribute('aria-hidden', 'true');
+        }
+
+        searchClose.addEventListener('click', closeSearch);
+        searchOverlay.addEventListener('click', (e) => {
+            if (e.target === searchOverlay) closeSearch();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && searchOverlay.classList.contains('is-open')) closeSearch();
+        });
+
+        // Search database
+        const searchDatabase = {
+            'home': 'index.html',
+            'anggota': 'profile.html',
+            'member': 'profile.html',
+            'members': 'profile.html',
+            'profile': 'profile.html',
+            'profil': 'profile.html',
+            'kenangan': 'character.html',
+            'character': 'character.html',
+            'gallery': 'character.html'
+        };
+
+        function performSearch() {
+            const q = (searchInput.value || '').trim().toLowerCase();
+            if (!q) return;
+            
+            if (searchDatabase[q]) {
+                const targetPage = searchDatabase[q];
+                const currentPage = window.location.pathname.split('/').pop();
+                
+                if (targetPage === currentPage) {
+                    closeSearch();
+                    window.location.reload();
+                    return;
+                }
+                
+                window.location.href = targetPage;
+                closeSearch();
+                return;
+            }
+            
+            alert('Page not found. Try: home, anggota, or kenangan');
+            closeSearch();
+        }
+
+        searchGo.addEventListener('click', performSearch);
+        searchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') performSearch();
+        });
+
+                // ----- For more info modal (Read-only untuk visitor, Edit untuk admin) -----
+        const infoModal = document.getElementById('info-modal');
+        const infoModalClose = document.getElementById('info-modal-close');
+        const infoTextarea = document.getElementById('info-textarea');
+        const infoSave = document.getElementById('info-save');
+        const infoClear = document.getElementById('info-clear');
+
+        let isEditMode = false;
+
+        // Load saved note
+        window.addEventListener('load'), () => {}
+            const savedNote = localStorage.getItem('classNote');
+            if (savedNote) {
+                infoTextarea.value = savedNote;
+            }
+        // ----- Image lightbox -----
+        const imgLightbox = document.getElementById('img-lightbox');
+        const imgLightboxImg = document.getElementById('img-lightbox-img');
+        const imgLightboxInner = document.getElementById('img-lightbox-inner');
+        const imgLightboxViewport = document.getElementById('img-lightbox-viewport');
+        const imgLightboxClose = document.getElementById('img-lightbox-close');
+        const imgZoomIn = document.getElementById('img-zoom-in');
+        const imgZoomOut = document.getElementById('img-zoom-out');
+        const imgZoomReset = document.getElementById('img-zoom-reset');
+
+        let lightboxZoom = 1;
+        let lightboxPanX = 0;
+        let lightboxPanY = 0;
+        let lightboxDragStart = null;
+
+        function applyLightboxTransform() {
+            imgLightboxInner.style.transform = `translate(${lightboxPanX}px, ${lightboxPanY}px) scale(${lightboxZoom})`;
+        }
+
+        function setLightboxZoom(scale) {
+            lightboxZoom = Math.max(0.5, Math.min(4, scale));
+            imgZoomReset.textContent = Math.round(lightboxZoom * 100) + '%';
+            applyLightboxTransform();
+        }
+
+        function openImageLightbox(src, alt) {
+            imgLightboxImg.src = src;
+            imgLightboxImg.alt = alt;
+            lightboxZoom = 1;
+            lightboxPanX = 0;
+            lightboxPanY = 0;
+            applyLightboxTransform();
+            imgZoomReset.textContent = '100%';
+            imgLightbox.classList.add('is-open');
+            imgLightbox.setAttribute('aria-hidden', 'false');
+        }
+
+        function closeImageLightbox() {
+            imgLightbox.classList.remove('is-open');
+            imgLightbox.setAttribute('aria-hidden', 'true');
+            imgLightboxViewport.classList.remove('is-dragging');
+        }
+
+        imgLightboxClose.addEventListener('click', closeImageLightbox);
+        imgLightbox.addEventListener('click', (e) => {
+            if (e.target === imgLightbox) closeImageLightbox();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && imgLightbox.classList.contains('is-open')) closeImageLightbox();
+        });
+
+        imgZoomIn.addEventListener('click', () => setLightboxZoom(lightboxZoom + 0.25));
+        imgZoomOut.addEventListener('click', () => setLightboxZoom(lightboxZoom - 0.25));
+        imgZoomReset.addEventListener('click', () => {
+            lightboxZoom = 1;
+            lightboxPanX = 0;
+            lightboxPanY = 0;
+            applyLightboxTransform();
+            imgZoomReset.textContent = '100%';
+        });
+
+        imgLightboxViewport.addEventListener('wheel', (e) => {
+            if (!imgLightbox.classList.contains('is-open')) return;
+            e.preventDefault();
+            const delta = e.deltaY > 0 ? -0.15 : 0.15;
+            setLightboxZoom(lightboxZoom + delta);
+        }, { passive: false });
+
+        let isDraggingImage = false;
+
+        imgLightboxViewport.addEventListener('mousedown', (e) => {
+            if (e.button !== 0) return; // Only left mouse button
+            isDraggingImage = true;
+            lightboxDragStart = { x: e.clientX - lightboxPanX, y: e.clientY - lightboxPanY };
+            imgLightboxViewport.classList.add('is-dragging');
+            e.preventDefault();
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (!isDraggingImage || !lightboxDragStart) return;
+            lightboxPanX = e.clientX - lightboxDragStart.x;
+            lightboxPanY = e.clientY - lightboxDragStart.y;
+            applyLightboxTransform();
+        });
+
+        document.addEventListener('mouseup', () => {
+            isDraggingImage = false;
+            lightboxDragStart = null;
+            imgLightboxViewport.classList.remove('is-dragging');
+        });
+
+        // Touch support for dragging on mobile
+        imgLightboxViewport.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 1) {
+                isDraggingImage = true;
+                const touch = e.touches[0];
+                lightboxDragStart = { x: touch.clientX - lightboxPanX, y: touch.clientY - lightboxPanY };
+                imgLightboxViewport.classList.add('is-dragging');
+            }
+        });
+
+        imgLightboxViewport.addEventListener('touchmove', (e) => {
+            if (!isDraggingImage || !lightboxDragStart || e.touches.length !== 1) return;
+            const touch = e.touches[0];
+            lightboxPanX = touch.clientX - lightboxDragStart.x;
+            lightboxPanY = touch.clientY - lightboxDragStart.y;
+            applyLightboxTransform();
+            e.preventDefault();
+        });
+
+        imgLightboxViewport.addEventListener('touchend', () => {
+            isDraggingImage = false;
+            lightboxDragStart = null;
+            imgLightboxViewport.classList.remove('is-dragging');
+        });
+
+        // Character cards - open lightbox
+        document.querySelectorAll('.character-card').forEach(card => {
+            card.addEventListener('click', () => {
+                const img = card.querySelector('img');
+                if (img) {
+                    openImageLightbox(img.src, img.alt || '');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

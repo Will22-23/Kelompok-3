@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Character — Kelompok 3</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0a0e17;
+            --bg-card: #0f1623;
+            --accent: #00d4aa;
+            --accent-glow: rgba(0, 212, 170, 0.4);
+            --text: #e8ecf4;
+            --text-muted: #8b9bb5;
+            --border: rgba(0, 212, 170, 0.3);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            min-height: 100vh;
+        }
+        .nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.25rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .nav-links { display: flex; gap: 2rem; }
+        .nav-links a {
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            padding: 0.25rem 0;
+            border-bottom: 2px solid transparent;
+            transition: color 0.2s, border-color 0.2s;
+        }
+        .nav-links a:hover { color: var(--accent); }
+        .nav-links a.active {
+            border-bottom-color: var(--accent);
+            color: var(--accent);
+        }
+        .nav-actions { display: flex; gap: 0.75rem; }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.6rem 1.25rem;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.2s;
+        }
+        .btn:active { transform: scale(0.98); }
+        .btn-search {
+            background: var(--bg-card);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        .btn-info {
+            background: linear-gradient(135deg, var(--accent), #00a88a);
+            color: #0a0e17;
+        }
+        .btn-search:hover, .btn-info:hover {
+            box-shadow: 0 0 24px var(--accent-glow);
+        }
+        .page-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+        }
+        .page-title {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 2.5rem;
+            font-weight: 600;
+        }
+        .character-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+        }
+        .character-grid-item {
+            aspect-ratio: 1;
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            transition: box-shadow 0.2s, border-color 0.2s, transform 0.2s;
+            cursor: pointer;
+            position: relative;
+        }
+        .character-grid-item:hover {
+            box-shadow: 0 0 24px var(--accent-glow);
+            border-color: var(--accent);
+            transform: scale(1.05);
+        }
+        .character-grid-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        /* Lightbox styles */
+        .lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 14, 23, 0.98);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+        .lightbox.is-open {
+            display: flex;
+        }
+        .lightbox-content {
+            position: relative;
+            width: 100%;
+            max-width: 1000px;
+            height: 85vh;
+            max-height: 85vh;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            overflow: hidden;
+            box-shadow: 0 0 50px var(--accent-glow);
+        }
+        .lightbox-viewport {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            cursor: grab;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .lightbox-viewport.is-dragging {
+            cursor: grabbing;
+        }
+        .lightbox-inner {
+            display: inline-flex;
+            transform-origin: center center;
+        }
+        .lightbox-inner img {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            display: block;
+            border-radius: 8px;
+        }
+        .lightbox-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 50%;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            transition: all 0.2s;
+        }
+        .lightbox-close:hover {
+            color: var(--accent);
+            box-shadow: 0 0 16px var(--accent-glow);
+        }
+        .lightbox-toolbar {
+            position: absolute;
+            bottom: 1.5rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 0.75rem;
+            background: var(--bg-card);
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            z-index: 10;
+        }
+        .lightbox-btn {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text);
+            font-size: 1.25rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        .lightbox-btn:hover {
+            color: var(--accent);
+            box-shadow: 0 0 12px var(--accent-glow);
+        }
+        .search-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 14, 23, 0.95);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+        .search-overlay.is-open { display: flex; }
+        .search-box {
+            width: 100%;
+            max-width: 400px;
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0.75rem 1rem;
+        }
+        .search-box input {
+            flex: 1;
+            background: none;
+            border: none;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 1rem;
+            outline: none;
+        }
+        .search-box input::placeholder { color: var(--text-muted); }
+        .search-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 1.25rem;
+            padding: 0 0.25rem;
+            line-height: 1;
+        }
+        .search-close:hover { color: var(--accent); }
+    </style>
+</head>
+<body>
+    <nav class="nav">
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="profile.html">Anggota</a>
+            <a href="character.html" class="active">Kenangan</a>
+        </div>
+        <div class="nav-actions">
+            <button type="button" class="btn btn-search">Search</button>
+        </div>
+    </nav>
+    <main class="page-content">
+        <h1 class="page-title">Exiitwo.zone</h1>
+        <div class="character-grid">
+            <div class="character-grid-item"><img src="awal kelas 11.jpeg" alt="Foto Awal Kelas 11" /></div>
+            <div class="character-grid-item"><img src="Foto kelas 11 (1).jpeg" alt="Foto Kelas 11" /></div>
+            <div class="character-grid-item"><img src="Study camp cowo.jpeg" alt="Study Camp Cowo" /></div>
+            <div class="character-grid-item"><img src="Study camp cewe.jpeg" alt="Ulang Tahun Bu Alfi" /></div>
+            <div class="character-grid-item"><img src="Ganti guru Fisika.jpeg" alt="Study Camp Cewe" /></div>
+            <div class="character-grid-item"><img src="Ultah Bu Alfi.jpeg" alt="Kerja Bakti" /></div>
+            <div class="character-grid-item"><img src="Kerja Bakti.jpeg" alt="Character 7" /></div>
+            <div class="character-grid-item"><img src="Foto Ijazah.jpeg" alt="Character 8" /></div>
+            <div class="character-grid-item"><img src="Hari Guru.jpeg" alt="Character 9" /></div>
+            <div class="character-grid-item"><img src="Hari Guru 2.jpeg" alt="Character 10" /></div>
+            <div class="character-grid-item"><img src="Foto brg Bu Rina.jpeg" alt="Character 11" /></div>
+            <div class="character-grid-item"><img src="Buku Tahunan.jpeg" alt="Character 12" /></div>
+            <div class="character-grid-item"><img src="Foto abis buku tahunan.jpeg" alt="Character 13" /></div>
+            <div class="character-grid-item"><img src="Acara terakhir 8.jpeg" alt="Character 14" /></div>
+            <button type="button" class="character-card">
+                <video width="640" height="360" controls style="width: 100%; height: 100%; border-radius: 8px;">
+                    <source src="Abis SAS.mp4" type="video/mp4">
+                </video>
+            </button>
+            <button type="button" class="character-card">
+                <video width="640" height="360" controls style="width: 100%; height: 100%; border-radius: 8px;">
+                    <source src="Video abis buku tahunan.mp4" type="video/mp4">
+                </video>
+            </button>
+        </div>
+    </main>
+
+    <!-- Lightbox Modal -->
+    <div class="lightbox" id="lightbox">
+        <div class="lightbox-content">
+            <button type="button" class="lightbox-close" id="lightbox-close">×</button>
+            <div class="lightbox-viewport" id="lightbox-viewport">
+                <div class="lightbox-inner" id="lightbox-inner">
+                    <img id="lightbox-img" src="" alt="" />
+                </div>
+            </div>
+            <div class="lightbox-toolbar">
+                <button type="button" class="lightbox-btn" id="zoom-out" title="Zoom out">−</button>
+                <button type="button" class="lightbox-btn" id="zoom-reset" title="Reset zoom">100%</button>
+                <button type="button" class="lightbox-btn" id="zoom-in" title="Zoom in">+</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Overlay -->
+    <div class="search-overlay" id="search-overlay" aria-hidden="true">
+        <div class="search-box">
+            <input type="search" id="search-input" placeholder="Search... (home, anggota, character)" autocomplete="off" />
+            <button type="button" class="btn btn-info" id="search-go">Search</button>
+            <button type="button" class="search-close" id="search-close" aria-label="Close">×</button>
+        </div>
+    </div>
+
+    <script>
+        // Lightbox zoom functionality
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightbox-img');
+        const lightboxInner = document.getElementById('lightbox-inner');
+        const lightboxViewport = document.getElementById('lightbox-viewport');
+        const lightboxClose = document.getElementById('lightbox-close');
+        const zoomIn = document.getElementById('zoom-in');
+        const zoomOut = document.getElementById('zoom-out');
+        const zoomReset = document.getElementById('zoom-reset');
+
+        let zoom = 1;
+        let panX = 0;
+        let panY = 0;
+        let isDragging = false;
+        let dragStart = null;
+
+        function applyTransform() {
+            lightboxInner.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+        }
+
+        function setZoom(scale) {
+            zoom = Math.max(0.5, Math.min(4, scale));
+            zoomReset.textContent = Math.round(zoom * 100) + '%';
+            applyTransform();
+        }
+
+        function openLightbox(src, alt) {
+            lightboxImg.src = src;
+            lightboxImg.alt = alt;
+            zoom = 1;
+            panX = 0;
+            panY = 0;
+            applyTransform();
+            zoomReset.textContent = '100%';
+            lightbox.classList.add('is-open');
+        }
+
+        function closeLightbox() {
+            lightbox.classList.remove('is-open');
+            isDragging = false;
+            dragStart = null;
+        }
+
+        // Grid item click to open lightbox
+        document.querySelectorAll('.character-grid-item').forEach(item => {
+            item.addEventListener('click', () => {
+                const img = item.querySelector('img');
+                openLightbox(img.src, img.alt);
+            });
+        });
+
+        // Lightbox controls
+        lightboxClose.addEventListener('click', closeLightbox);
+        lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox) closeLightbox();
+        });
+
+        zoomIn.addEventListener('click', () => setZoom(zoom + 0.25));
+        zoomOut.addEventListener('click', () => setZoom(zoom - 0.25));
+        zoomReset.addEventListener('click', () => {
+            zoom = 1;
+            panX = 0;
+            panY = 0;
+            applyTransform();
+            zoomReset.textContent = '100%';
+        });
+
+        // Mouse wheel zoom
+        lightboxViewport.addEventListener('wheel', (e) => {
+            if (!lightbox.classList.contains('is-open')) return;
+            e.preventDefault();
+            const delta = e.deltaY > 0 ? -0.15 : 0.15;
+            setZoom(zoom + delta);
+        }, { passive: false });
+
+        // Drag to pan
+        lightboxViewport.addEventListener('mousedown', (e) => {
+            if (e.button !== 0) return; // Only left mouse button
+            isDragging = true;
+            dragStart = { x: e.clientX - panX, y: e.clientY - panY };
+            lightboxViewport.classList.add('is-dragging');
+            e.preventDefault();
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (!isDragging || !dragStart) return;
+            panX = e.clientX - dragStart.x;
+            panY = e.clientY - dragStart.y;
+            applyTransform();
+        });
+
+        document.addEventListener('mouseup', () => {
+            isDragging = false;
+            dragStart = null;
+            lightboxViewport.classList.remove('is-dragging');
+        });
+
+        // Touch support for dragging on mobile
+        lightboxViewport.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 1) {
+                isDragging = true;
+                const touch = e.touches[0];
+                dragStart = { x: touch.clientX - panX, y: touch.clientY - panY };
+                lightboxViewport.classList.add('is-dragging');
+            }
+        });
+
+        lightboxViewport.addEventListener('touchmove', (e) => {
+            if (!isDragging || !dragStart || e.touches.length !== 1) return;
+            const touch = e.touches[0];
+            panX = touch.clientX - dragStart.x;
+            panY = touch.clientY - dragStart.y;
+            applyTransform();
+            e.preventDefault();
+        });
+
+        lightboxViewport.addEventListener('touchend', () => {
+            isDragging = false;
+            dragStart = null;
+            lightboxViewport.classList.remove('is-dragging');
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (!lightbox.classList.contains('is-open')) return;
+            if (e.key === 'Escape') closeLightbox();
+            if (e.key === '+' || e.key === '=') setZoom(zoom + 0.25);
+            if (e.key === '-') setZoom(zoom - 0.25);
+            if (e.key === '0') {
+                zoom = 1;
+                panX = 0;
+                panY = 0;
+                applyTransform();
+                zoomReset.textContent = '100%';
+            }
+        });
+
+        // Simple Search functionality - Navigate to pages only
+        const searchOverlay = document.getElementById('search-overlay');
+        const searchInput = document.getElementById('search-input');
+        const searchClose = document.getElementById('search-close');
+        const searchGo = document.getElementById('search-go');
+
+        // Search database for page navigation
+        const searchDatabase = {
+            'home': 'index.html',
+            'anggota': 'profile.html',
+            'member': 'profile.html',
+            'members': 'profile.html',
+            'profile': 'profile.html',
+            'profil': 'profile.html',
+            'character': 'character.html',
+            'characters': 'character.html',
+            'gallery': 'character.html'
+        };
+
+        document.querySelector('.btn-search').addEventListener('click', () => {
+            searchOverlay.classList.add('is-open');
+            searchOverlay.setAttribute('aria-hidden', 'false');
+            searchInput.value = '';
+            searchInput.focus();
+        });
+
+        function closeSearch() {
+            searchOverlay.classList.remove('is-open');
+            searchOverlay.setAttribute('aria-hidden', 'true');
+        }
+
+        searchClose.addEventListener('click', closeSearch);
+        searchOverlay.addEventListener('click', (e) => {
+            if (e.target === searchOverlay) closeSearch();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && searchOverlay.classList.contains('is-open')) closeSearch();
+        });
+
+        function performSearch() {
+            const q = (searchInput.value || '').trim().toLowerCase();
+            if (!q) return;
+            
+            // Check if it's a page search
+            if (searchDatabase[q]) {
+                window.location.href = searchDatabase[q];
+                closeSearch();
+                return;
+            }
+            
+            // If no match, do nothing or show message
+            alert('Page not found. Try: home, anggota, or character');
+            closeSearch();
+        }
+
+        searchGo.addEventListener('click', performSearch);
+        searchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') performSearch();
+        });
+    </script>
+</body>
+</html>

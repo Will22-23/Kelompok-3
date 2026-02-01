@@ -1,0 +1,171 @@
+/* style.css - KODE LENGKAP TEMPLATE */
+
+:root {
+    --bg-dark: #0a0e17;
+    --bg-card: #0f1623;
+    --accent: #00d4aa;
+    --accent-glow: rgba(0, 212, 170, 0.4);
+    --text: #e8ecf4;
+    --text-muted: #8b9bb5;
+    --border: rgba(0, 212, 170, 0.3);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--bg-dark); /* INI YANG MEMBUAT BACKGROUND GELAP */
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+/* ----- Navigation ----- */
+.nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.nav-links {
+    display: flex;
+    gap: 2rem;
+}
+
+.nav-links a {
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 500;
+    transition: 0.2s;
+}
+
+.nav-links a.active, .nav-links a:hover {
+    color: var(--accent);
+    border-bottom: 2px solid var(--accent);
+}
+
+/* ----- Hero Section (Penyebab Utama Template Hilang) ----- */
+.hero {
+    position: relative;
+    padding: 4rem 2rem 5rem;
+    text-align: center;
+    background: linear-gradient(180deg, #0d1320 0%, #0a0e17 50%);
+}
+
+.hero::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    box-shadow: 0 0 20px var(--accent-glow);
+}
+
+.hero-tag {
+    font-size: 0.85rem;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+
+/* ----- Carousel & Cards ----- */
+.carousel-section {
+    padding: 3rem 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.carousel-track {
+    display: flex;
+    gap: 1.25rem;
+    overflow-x: auto;
+    padding: 20px 0;
+}
+
+.character-card {
+    flex: 0 0 160px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    cursor: pointer;
+    transition: 0.3s;
+    text-align: center;
+}
+
+.character-card:hover {
+    box-shadow: 0 0 24px var(--accent-glow);
+    border-color: var(--accent);
+    transform: translateY(-5px);
+}
+
+.img-wrap {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 10px;
+    background: #151d2e;
+}
+
+.img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* ----- Tombol & UI ----- */
+.btn {
+    padding: 0.6rem 1.25rem;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.btn-search {
+    background: var(--bg-card);
+    color: white;
+    border: 1px solid var(--border);
+}
+
+.btn-search:hover {
+    box-shadow: 0 0 20px var(--accent-glow);
+}
+
+/* ----- Lightbox & Overlay ----- */
+.img-lightbox, .search-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 14, 23, 0.95);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+}
+
+.is-open {
+    display: flex !important;
+}
+
+.search-box {
+    background: var(--bg-card);
+    padding: 20px;
+    border-radius: 15px;
+    border: 1px solid var(--accent);
+    display: flex;
+    gap: 10px;
+}
